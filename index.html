@@ -18,7 +18,6 @@
     --line: #2A2D30;
     --steel: #8A9096;
     --steel-rgb: 138, 144, 150;
-    --steel-dim: #5B6167;
     --spark: #F2A73B;
     --spark-light: #FFC066;
     --spark-ink: #1A1508;
@@ -235,10 +234,20 @@
     border-top: 1px solid var(--line);
     padding: 36px 0;
     text-align: center;
-    color: var(--steel-dim);
+    color: var(--muted);
     font-size: 0.85rem;
   }
-  footer a { color: var(--steel-dim); }
+  footer a { color: var(--muted); }
+
+  a:focus-visible {
+    outline: 2px solid var(--spark);
+    outline-offset: 3px;
+    border-radius: 4px;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+  }
 
   @media (max-width: 860px) {
     .hero-grid { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
@@ -249,6 +258,20 @@
     .spec-list { grid-template-columns: 1fr; }
     .shot img { height: 380px; }
     nav a { margin-left: 16px; font-size: 0.85rem; }
+  }
+
+  @media (max-width: 480px) {
+    header .wrap {
+      flex-wrap: wrap;
+      justify-content: center;
+      row-gap: 10px;
+      padding-top: 12px;
+      padding-bottom: 12px;
+    }
+    .brand { white-space: nowrap; }
+    nav { display: flex; }
+    nav a { margin-left: 0; margin-right: 14px; }
+    nav a:last-child { margin-right: 0; }
   }
 </style>
 </head>
