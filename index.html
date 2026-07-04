@@ -3,27 +3,41 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Black Wolf Ballistics</title>
-<meta name="description" content="Black Wolf Ballistics — a precision holdover solver for Android. Wind, drop, hit-probability analysis and rifle profiles, offline in the field.">
+<title>Black Wolf Ballistics — Range Data. Wolf Instinct.</title>
+<meta name="description" content="Black Wolf Ballistics — a precision ballistic solver and Monte Carlo hit-probability analysis tool for Android. Drop, wind, spin drift, and real odds of a hit, offline in the field.">
 <link rel="icon" type="image/svg+xml" href="assets/logo/logo.svg">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600;700&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500;600&display=swap" rel="stylesheet">
 <style>
   :root {
-    --grey-950: #0E1013;
-    --grey-900: #15181C;
-    --blue-400: #5C8AA6;
-    --blue-200: #A9C6D6;
-    --off-white: #E8EAED;
+    --ink: #0D0E10;
+    --ink-rgb: 13, 14, 16;
+    --surface: #17191B;
+    --surface-alt: #1B1E20;
+    --line: #2A2D30;
+    --steel: #8A9096;
+    --steel-rgb: 138, 144, 150;
+    --steel-dim: #5B6167;
+    --spark: #F2A73B;
+    --spark-light: #FFC066;
+    --spark-ink: #1A1508;
+    --paper: #ECEDEF;
+    --muted: #9CA3AA;
+    --font-display: 'Space Grotesk', -apple-system, sans-serif;
+    --font-body: 'Inter', -apple-system, sans-serif;
+    --font-mono: 'JetBrains Mono', ui-monospace, monospace;
   }
   * { box-sizing: border-box; }
   html { scroll-behavior: smooth; }
   body {
     margin: 0;
-    background: var(--grey-950);
-    color: var(--off-white);
-    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    background: var(--ink);
+    color: var(--paper);
+    font-family: var(--font-body);
     line-height: 1.5;
   }
-  a { color: var(--blue-200); }
+  a { color: var(--steel); }
   .wrap {
     max-width: 1100px;
     margin: 0 auto;
@@ -34,9 +48,9 @@
     position: sticky;
     top: 0;
     z-index: 10;
-    background: rgba(14, 16, 19, 0.85);
+    background: rgba(var(--ink-rgb), 0.85);
     backdrop-filter: blur(8px);
-    border-bottom: 1px solid #1f242a;
+    border-bottom: 1px solid var(--line);
   }
   header .wrap {
     display: flex;
@@ -45,33 +59,51 @@
     padding-top: 14px;
     padding-bottom: 14px;
   }
-  .brand { display: flex; align-items: center; gap: 10px; font-weight: 600; letter-spacing: 0.02em; }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    font-family: var(--font-display);
+    font-weight: 600;
+    letter-spacing: 0.01em;
+  }
   .brand img { width: 30px; height: 30px; }
   nav a {
-    color: var(--off-white);
+    color: var(--muted);
     text-decoration: none;
     margin-left: 28px;
     font-size: 0.95rem;
-    opacity: 0.85;
   }
-  nav a:hover { opacity: 1; color: var(--blue-200); }
+  nav a:hover { color: var(--spark); }
+
+  .kicker {
+    font-family: var(--font-mono);
+    color: var(--spark);
+    font-size: 0.82rem;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    margin: 0 0 18px;
+  }
 
   .hero {
     padding: 80px 0 60px;
+  }
+  .hero-grid {
     display: grid;
     grid-template-columns: 1.1fr 0.9fr;
     align-items: center;
     gap: 48px;
   }
   .hero h1 {
-    font-size: 2.6rem;
+    font-family: var(--font-display);
+    font-size: 2.7rem;
     line-height: 1.15;
     margin: 0 0 18px;
+    font-weight: 700;
   }
-  .hero h1 span { color: var(--blue-200); }
   .hero p.lede {
     font-size: 1.1rem;
-    color: #B7BEC6;
+    color: var(--muted);
     max-width: 46ch;
     margin: 0 0 28px;
   }
@@ -84,16 +116,16 @@
     font-weight: 600;
     font-size: 0.95rem;
   }
-  .btn-primary { background: var(--blue-400); color: #0E1013; }
-  .btn-primary:hover { background: var(--blue-200); }
-  .btn-secondary { border: 1px solid #2b323b; color: var(--off-white); }
-  .btn-secondary:hover { border-color: var(--blue-400); color: var(--blue-200); }
+  .btn-primary { background: var(--spark); color: var(--spark-ink); }
+  .btn-primary:hover { background: var(--spark-light); }
+  .btn-secondary { border: 1px solid var(--line); color: var(--paper); }
+  .btn-secondary:hover { border-color: var(--steel); color: var(--steel); }
 
   .hero-image { text-align: center; }
   .hero-image img {
     max-width: 300px;
     width: 100%;
-    filter: drop-shadow(0 30px 60px rgba(0,0,0,0.55));
+    filter: drop-shadow(0 30px 60px rgba(0,0,0,0.6));
   }
 
   .badge-row {
@@ -103,24 +135,27 @@
     margin-top: 26px;
   }
   .badge {
-    font-size: 0.78rem;
-    color: var(--blue-200);
-    border: 1px solid #263039;
-    background: var(--grey-900);
+    font-family: var(--font-mono);
+    font-size: 0.76rem;
+    color: var(--steel);
+    border: 1px solid var(--line);
+    background: var(--surface);
     padding: 5px 12px;
     border-radius: 999px;
   }
 
   section { padding: 64px 0; }
-  section.alt { background: var(--grey-900); }
+  section.alt { background: var(--surface-alt); }
   h2.section-title {
+    font-family: var(--font-display);
     font-size: 1.9rem;
     text-align: center;
     margin: 0 0 12px;
+    font-weight: 700;
   }
   p.section-lede {
     text-align: center;
-    color: #B7BEC6;
+    color: var(--muted);
     max-width: 56ch;
     margin: 0 auto 44px;
   }
@@ -131,8 +166,8 @@
     gap: 24px;
   }
   .feature-card {
-    background: var(--grey-900);
-    border: 1px solid #1f242a;
+    background: var(--surface);
+    border: 1px solid var(--line);
     border-radius: 16px;
     padding: 26px;
   }
@@ -140,16 +175,16 @@
     width: 42px;
     height: 42px;
     border-radius: 10px;
-    background: rgba(92,138,166,0.15);
+    background: rgba(var(--steel-rgb), 0.12);
     display: flex;
     align-items: center;
     justify-content: center;
     margin-bottom: 16px;
-    color: var(--blue-200);
+    color: var(--steel);
     font-size: 1.3rem;
   }
-  .feature-card h3 { margin: 0 0 8px; font-size: 1.08rem; }
-  .feature-card p { margin: 0; color: #B7BEC6; font-size: 0.95rem; }
+  .feature-card h3 { font-family: var(--font-display); margin: 0 0 8px; font-size: 1.08rem; font-weight: 600; }
+  .feature-card p { margin: 0; color: var(--muted); font-size: 0.95rem; }
 
   .gallery-scroller {
     display: flex;
@@ -159,7 +194,7 @@
     scroll-snap-type: x mandatory;
   }
   .gallery-scroller::-webkit-scrollbar { height: 8px; }
-  .gallery-scroller::-webkit-scrollbar-thumb { background: #263039; border-radius: 8px; }
+  .gallery-scroller::-webkit-scrollbar-thumb { background: var(--line); border-radius: 8px; }
   .shot {
     flex: 0 0 auto;
     scroll-snap-align: start;
@@ -168,13 +203,14 @@
   .shot img {
     height: 460px;
     border-radius: 22px;
-    border: 1px solid #263039;
-    box-shadow: 0 20px 44px rgba(0,0,0,0.45);
+    border: 1px solid var(--line);
+    box-shadow: 0 20px 44px rgba(0,0,0,0.5);
   }
   .shot figcaption {
     margin-top: 12px;
-    font-size: 0.88rem;
-    color: #B7BEC6;
+    font-family: var(--font-mono);
+    font-size: 0.82rem;
+    color: var(--muted);
   }
   figure { margin: 0; }
 
@@ -188,24 +224,24 @@
   .spec-list div {
     display: flex;
     justify-content: space-between;
-    border-bottom: 1px solid #1f242a;
+    border-bottom: 1px solid var(--line);
     padding-bottom: 10px;
     font-size: 0.95rem;
   }
-  .spec-list span:first-child { color: #B7BEC6; }
-  .spec-list span:last-child { color: var(--blue-200); font-weight: 600; }
+  .spec-list span:first-child { color: var(--muted); }
+  .spec-list span:last-child { font-family: var(--font-mono); color: var(--paper); font-weight: 500; }
 
   footer {
-    border-top: 1px solid #1f242a;
+    border-top: 1px solid var(--line);
     padding: 36px 0;
     text-align: center;
-    color: #7C8590;
+    color: var(--steel-dim);
     font-size: 0.85rem;
   }
-  footer a { color: #7C8590; }
+  footer a { color: var(--steel-dim); }
 
   @media (max-width: 860px) {
-    .hero { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
+    .hero-grid { grid-template-columns: 1fr; padding-top: 48px; text-align: center; }
     .hero p.lede { margin-left: auto; margin-right: auto; }
     .cta-row { justify-content: center; }
     .badge-row { justify-content: center; }
@@ -233,12 +269,14 @@
 </header>
 
 <section class="hero">
-  <div class="wrap" style="display:grid; grid-template-columns:1.1fr 0.9fr; align-items:center; gap:48px;">
+  <div class="wrap hero-grid">
     <div>
-      <h1>Dial your hold.<br><span>Not your luck.</span></h1>
+      <p class="kicker">Range Data. Wolf Instinct.</p>
+      <h1>Dial your hold.<br>Not your luck.</h1>
       <p class="lede">
-        Black Wolf Ballistics is a precision holdover solver for Android. Feed it your rifle,
-        your load, and the wind — it gives you MOA, drop, and hit probability, fast, in the field, offline.
+        Black Wolf Ballistics is a precision ballistic solver for Android. Feed it your rifle,
+        your load, the wind and spin drift — it gives you MOA, drop, and your real odds of a hit,
+        fast, in the field, offline.
       </p>
       <div class="cta-row">
         <a class="btn btn-primary" href="#screenshots">See it in action</a>
@@ -264,7 +302,7 @@
       <div class="feature-card">
         <div class="icon">&#8982;</div>
         <h3>Holdover Solver</h3>
-        <p>Enter target range and get your hold in MOA instantly, with drop, velocity, time of flight, and remaining energy alongside it.</p>
+        <p>Enter target range and get your hold in MOA instantly — drop, wind, spin drift, velocity, time of flight, and remaining energy alongside it.</p>
       </div>
       <div class="feature-card">
         <div class="icon">&#9776;</div>
@@ -273,8 +311,8 @@
       </div>
       <div class="feature-card">
         <div class="icon">&#8982;</div>
-        <h3>Hit Probability (WEZ)</h3>
-        <p>Model wind and muzzle velocity uncertainty across hundreds of simulated shots to see your real odds of a hit at range — not just a single-point answer.</p>
+        <h3>Hit Probability</h3>
+        <p>Run a Monte Carlo hit-probability analysis across hundreds of simulated shots to see your real odds of a hit at range — not just a single-point answer.</p>
       </div>
       <div class="feature-card">
         <div class="icon">&#9729;</div>
@@ -302,7 +340,7 @@
     <div class="gallery-scroller">
       <figure class="shot">
         <img src="assets/screenshots/01-wez.png" alt="Hit Probability (WEZ) screen showing a hit/miss scatter plot">
-        <figcaption>Hit Probability (WEZ)</figcaption>
+        <figcaption>Hit Probability</figcaption>
       </figure>
       <figure class="shot">
         <img src="assets/screenshots/02-solver-holdover.png" alt="Solver Holdover screen showing MOA hold and drop">
@@ -337,7 +375,7 @@
       <div><span>Current version</span><span>1.1.0</span></div>
       <div><span>Connectivity</span><span>Fully offline</span></div>
       <div><span>Views</span><span>Holdover, Table, Graph, Reticle</span></div>
-      <div><span>Analysis</span><span>Hit Probability (WEZ)</span></div>
+      <div><span>Analysis</span><span>Hit Probability</span></div>
     </div>
   </div>
 </section>
